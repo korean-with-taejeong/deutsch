@@ -203,6 +203,7 @@ details.tips ul{margin:0 0 14px;padding-left:20px;color:var(--ink);font-size:cal
 /* ---------------- practice data (filled in by tools/build.py) ---------------- */
 const L = /*__SET__*/{};
 const AUDIO_URI = "/*__AUDIO__*/";
+const AUDIO_URL = "/*__AUDIOURL__*/";
 const LAME_SRC = "/*__LAME__*/";
 const INDEX_URL = "/*__INDEX__*/";
 const W = L.words, S = L.segs, P = L.paras;
@@ -263,18 +264,26 @@ const fileName = (key, r) => [ymd(new Date(r.t)), (L.short || L.id).replace(/[\\
 const au = new Audio(); au.preload = 'auto';
 try { au.preservesPitch = true; au.webkitPreservesPitch = true; au.mozPreservesPitch = true; } catch (e) {}
 let audioOK = false, job = null, seq = null, raf = 0, timer = 0, nowI = -2;
-fetch(AUDIO_URI).then(r => r.blob()).then(b => { au.src = URL.createObjectURL(b); }).catch(() => { au.src = AUDIO_URI; }).finally(() => { audioOK = true; au.load(); for (const l of app.querySelectorAll('.load')) l.remove(); });
+function embedded(){ fetch(AUDIO_URI).then(r => r.blob()).then(b => { au.src = URL.createObjectURL(b); }).catch(() => { au.src = AUDIO_URI; }).finally(() => au.load()); }
+if (/^https?:$/.test(location.protocol) && AUDIO_URL) { au.addEventListener('error', function onErr(){ au.removeEventListener('error', onErr); if (!/^blob:|^data:/.test(au.currentSrc || au.src)) embedded(); }); au.src = AUDIO_URL; au.load(); } else embedded();
+audioOK = true; setTimeout(() => { for (const l of app.querySelectorAll('.load')) l.remove(); }, 0);
 function nowSeg(tm){ let i = -1; if (job && job.word == null && tm >= 0) { for (let k = 0; k < S.length; k++) if (tm >= S[k].t[0] && tm < S[k].t[1]) { i = k; break; } } if (i === nowI) return; nowI = i; for (const e of app.querySelectorAll('.sg.now')) e.classList.remove('now'); if (i < 0) return; const els = app.querySelectorAll('.sg[data-s="' + i + '"]'); for (const e of els) e.classList.add('now'); if (job && job.follow && els[0]) { const r = els[0].getBoundingClientRect(); if (r.top < 140 || r.bottom > innerHeight - 140) els[0].scrollIntoView({block: 'center', behavior: 'smooth'}); } }
 function paint(){ const o = (job && job.owner) || (seq && seq.owner); for (const el of app.querySelectorAll('[data-own]')) { const on = el.dataset.own === o; el.classList.toggle('on', on); el.classList.toggle('turn', on && !!(job && job.turn)); const sn = el.querySelector('.sn'); if (sn) sn.textContent = on && seq ? (seq.now === 'u' ? '내 녹음' : '원어민') : ''; }
  for (const e of app.querySelectorAll('.w.play')) e.classList.remove('play'); if (job && job.word != null) for (const e of app.querySelectorAll('.w[data-w="' + job.word + '"]')) e.classList.add('play'); }
 function seqStop(){ if (!seq) return; const s = seq; seq = null; if (s.m) { s.m.onended = null; try { s.m.pause(); } catch (e) {} } }
 function stop(keepSeq){ cancelAnimationFrame(raf); clearTimeout(timer); const j = job; job = null; au.pause(); if (!keepSeq) seqStop(); nowSeg(-1); paint(); return j; }
-function check(){ if (!job || job.wait) return; const tm = au.currentTime; nowSeg(tm); if (tm >= job.en - 0.02 || au.ended) { au.pause(); cancelAnimationFrame(raf); const j = job; if (j.loop) { j.wait = true; j.turn = !!j.gap; nowSeg(-1); paint(); const w = j.gap ? ((j.en - j.st) / (j.rate || 1) + 0.8) : 0.35; timer = setTimeout(() => { if (job !== j) return; j.wait = false; j.turn = false; paint(); try { au.currentTime = j.st; } catch (e) {} au.play().catch(() => {}); tick(); }, w * 1000); } else { job = null; nowSeg(-1); paint(); if (j.onEnd) j.onEnd(); } return true; } }
-function tick(){ cancelAnimationFrame(raf); const f = () => { if (!job) return; if (check()) return; raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+function check(){ if (!job || job.wait) return; const tm = au.currentTime; nowSeg(tm); if (tm >= job.en - 0.02 || au.ended) { au.pause(); cancelAnimationFrame(raf); const j = job; if (j.loop) { j.wait = true; j.turn = !!j.gap; nowSeg(-1); paint(); const w = j.gap ? ((j.en - j.st) / (j.rate || 1) + 0.8) : 0.35; timer = setTimeout(() => { if (job !== j) return; j.wait = false; j.turn = false; paint(); try { au.currentTime = j.st; } catch (e) {} j.t0 = performance.now(); j.retried = false; au.play().catch(() => {}); tick(); }, w * 1000); } else { job = null; nowSeg(-1); paint(); if (j.onEnd) j.onEnd(); } return true; } }
+function stalled(){ const j = job; if (!j || j.wait || !j.t0 || performance.now() - j.t0 < 2500) return false; if (au.currentTime > j.st + 0.05 && !au.paused) { j.t0 = 0; return false; }
+ if (!j.retried) { j.retried = true; j.t0 = performance.now(); const rate = au.playbackRate; au.load(); au.defaultPlaybackRate = rate; au.playbackRate = rate; try { au.currentTime = j.st; } catch (e) {} au.play().catch(() => {}); return false; }
+ stop(); audioHint(); return true; }
+function tick(){ cancelAnimationFrame(raf); const f = () => { if (!job) return; if (check()) return; if (stalled()) return; raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
 au.addEventListener('timeupdate', () => { if (job && !job.wait) check(); });
+function audioHint(t){ toast(t || '소리가 안 나요. 페이지를 새로고침해 주세요. 그래도 안 되면 기기 음량과 소리 출력 장치를 확인해 주세요.'); }
 function play(o){ stop(o.keepSeq); for (const m of app.querySelectorAll('.mine audio')) if (!m.muted) m.pause(); job = o; paint();
- const go = () => { au.playbackRate = o.rate || 1; try { au.currentTime = o.st; } catch (e) {} const p = au.play(); if (p && p.catch) p.catch(() => { if (job === o) { job = null; paint(); } }); tick(); };
- if (au.readyState >= 1) go(); else { au.muted = true; const p = au.play(); if (p && p.catch) p.catch(() => {}); au.addEventListener('loadedmetadata', () => { if (job !== o) { au.pause(); au.muted = false; return; } au.addEventListener('seeked', () => { au.muted = false; }, {once: true}); go(); setTimeout(() => { au.muted = false; }, 600); }, {once: true}); } }
+ au.muted = false; au.volume = 1; au.defaultPlaybackRate = o.rate || 1; au.playbackRate = o.rate || 1;
+ try { au.currentTime = o.st; } catch (e) {}
+ const p = au.play(); if (p && p.catch) p.catch(err => { if (job !== o) return; job = null; paint(); if (err && err.name === 'NotAllowedError') audioHint('브라우저가 소리 재생을 막았어요. 한 번 더 눌러 주세요.'); else if (err && err.name !== 'AbortError') audioHint(); });
+ o.t0 = performance.now(); o.retried = false; tick(); }
 const playWord = j => play({st: Math.max(0, W[j].s - 0.05), en: W[j].e + 0.1, rate: 1, owner: 'w' + j, word: j});
 const playSeg = (i, owner) => play({st: S[i].t[0], en: S[i].t[1], rate: 1, owner: owner || 's' + i});
 /* model ↔ my recording, one after the other: steps 'm' (model) and 'u' (you) */

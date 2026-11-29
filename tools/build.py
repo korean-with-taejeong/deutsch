@@ -152,9 +152,10 @@ def build(set_path):
     out = (tpl.replace('/*__TITLE__*/', html.escape(st['h1'] + ' · ' + st['title']))
               .replace('/*__SET__*/{}', js)
               .replace('/*__AUDIO__*/', 'data:audio/mpeg;base64,' + base64.b64encode(audio).decode())
+              .replace('/*__AUDIOURL__*/', '../' + st['audio'])
               .replace('/*__LAME__*/', '../vendor/lame.min.js')
               .replace('/*__INDEX__*/', '../index.html'))
-    for ph in ('/*__TITLE__*/', '/*__SET__*/', '/*__AUDIO__*/', '/*__LAME__*/', '/*__INDEX__*/'):
+    for ph in ('/*__TITLE__*/', '/*__SET__*/', '/*__AUDIO__*/', '/*__AUDIOURL__*/', '/*__LAME__*/', '/*__INDEX__*/'):
         if ph in out:
             fail('placeholder left: ' + ph)
     open(P['html'], 'w', encoding='utf-8').write(out)
