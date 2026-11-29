@@ -1,0 +1,97 @@
+{
+ "id": "2026-11-29-bjoern-fragen",
+ "title": "Björn fragen – Erklärungen aufnehmen",
+ "short": "BjoernFragen",
+ "h1": "Björn에게 부탁하기",
+ "h1b": "설명을 녹음해도 될까요?",
+ "purpose": "일상 대화",
+ "date": "2026-11-29",
+ "dday": false,
+ "place": "Swatch Group",
+ "level": "B2",
+ "voice": {"name": "Leon", "id": "KJGvwDt0zADAAvDmMQEN", "model": "eleven_v4", "stability": 0.69, "similarity": 0.75},
+ "audio": "audio/2026-11-29-bjoern-fragen.mp3",
+ "gap": 0.75,
+ "paras": [
+  {
+   "id": "a", "key": "A", "title": "녹음해도 될까요?",
+   "segs": [
+    ["Hal{lo} Björn,[bjœʁn]", "↘"],
+    ["{dürf}te[ˈdʏʁftə] ich dich {kurz} etwas {fra}gen?[ˈfʁaːɡn̩]", "↗"],
+    ["Da Deutsch {nicht} meine {Mut}tersprache[ˈmʊtɐˌʃpʁaːxə] ist,", "→"],
+    ["habe ich manchmal {Angst},[aŋst]", "→"],
+    ["bei den {vie}len {Fach}begriffen[ˈfaxbəˌɡʁɪfn̩] etwas zu ver{pas}sen.[fɛɐˈpasn̩]", "↘"],
+    ["Ich habe es jetzt {drei} Tage lang ohne {Auf}nahme[ˈaʊfˌnaːmə] versucht,[fɛɐˈzuːxt]", "→"],
+    ["aber ge{ra}de die {Fach}begriffe verstehe ich {oft} noch nicht richtig.[ˈʁɪçtɪç]", "↘"],
+    ["{Wä}re[ˈvɛːʁə] es für dich o{kay},[oˈkeː]", "→"],
+    ["wenn ich deine Erklärungen[ɛɐˈklɛːʁʊŋən] {hier} am Platz {kurz} mit dem {Han}dy[ˈhɛndi] {auf}nehme,[ˈaʊfˌneːmə]", "→"],
+    ["{nur} damit ich sie {a}bends[ˈaːbn̩ts] für mich {nach}arbeiten[ˈnaːxˌʔaʁbaɪtn̩] kann?", "↗"],
+    ["Das ist {wirk}lich[ˈvɪʁklɪç] nur für {mich} zum Lernen.", "↘"],
+    ["Ich {lö}sche[ˈlœʃə] die Aufnahme danach natürlich[naˈtyːɐlɪç] so{fort} wieder.", "↘"],
+    ["Und ich gebe sie an {nie}manden[ˈniːmandn̩] {wei}ter.", "↘"]
+   ],
+   "chunks": [[0, 1], [2, 3, 4], [5], [6], [7, 8], [9], [10], [11], [12]],
+   "tr": "안녕하세요 비외른, 잠깐 뭐 좀 여쭤봐도 될까요? 독일어가 모국어가 아니라서, 전문 용어가 많다 보니 가끔 뭔가 놓칠까 봐 걱정돼요. 지금까지 사흘 동안 녹음 없이 해 봤는데, 특히 전문 용어는 아직 제대로 이해 못 할 때가 많아요. 여기 작업대에서 설명해 주시는 걸 휴대폰으로 잠깐 녹음해도 괜찮을까요? 저녁에 혼자 복습하려고요. 정말 제 공부용으로만 쓸 거예요. 녹음은 그다음에 당연히 바로 지울게요. 그리고 아무에게도 넘기지 않을게요.",
+   "items": [
+    ["발음", 0, "Björn", "B 뒤에 j(이)를 짧게 붙이고, ö는 ‘에’ 혀 자리에서 입술을 동그랗게, r은 약하게: ‘뵈언’에 가깝게. 이름이니 또박또박."],
+    ["억양", 0, "@t", "Hallo Björn을 부르고 내린 뒤(↘) 짧게 쉬어요. 상대가 고개를 돌릴 틈이에요."],
+    ["강세", 1, "dürfte", "dürfte(~해도 될까요)는 아주 공손한 말투(접속법). DÜRF를 높게, ü는 짧게 [ʏ]."],
+    ["억양", 1, "@t", "예/아니요 질문이라 끝을 올려요 ↗. 음성도 fra에서 낮게 시작해 gen까지 쭉 올라가요."],
+    ["쉼", 1, "@p", "질문 뒤 긴 쉼. Björn이 ‘Klar, was gibt's?’ 하고 대답할 시간을 줘요."],
+    ["강세", 2, "Muttersprache", "nicht와 MUT-ter-spra-che에 힘. 복합어는 첫 요소에 강세."],
+    ["억양", 2, "@t", "ist에서 살짝 올리고 쉬지 않고 habe ich …로 이어요 →. 음성은 이유 부분을 verpassen까지 한 숨에 말해요."],
+    ["발음", 3, "Angst", "ng는 콧소리 [ŋ], 끝의 st 사이에 ‘으’를 넣지 않아요: 앙스트(한 음절)."],
+    ["강세", 4, "verpassen", "ver-PAS-sen, ver-는 약하게. vielen · Fach · pas 세 곳에 힘을 주고 끝에서 바닥까지 내려요 ↘."],
+    ["발음", 4, "Fachbegriffen", "a 뒤 ch는 목 안쪽 ‘흐’ [x]: 파흐베그리펜."],
+    ["강세", 5, "drei", "drei Tage lang(사흘이나)이 핵심. DREI를 높게, Aufnahme의 AUF에도 힘."],
+    ["억양", 5, "@t", "versucht에서 올리고 거의 쉬지 않고 aber로 넘어가요 →. 반전을 준비하는 느낌."],
+    ["강세", 6, "Fachbegriffe", "gerade die FACHbegriffe — 음성에서 이 단어가 가장 높아요. 어려운 게 바로 이거라는 뜻."],
+    ["발음", 6, "richtig", "끝 -ig는 [ɪç] ‘이히’: 리히티히. ‘리히티그’가 되지 않게."],
+    ["강세", 7, "Wäre", "Wäre es für dich okay — WÄ에서 낮게 시작해 올라가며 부탁을 꺼내요. ä는 긴 ‘에-’."],
+    ["강세", 8, "aufnehme", "aufnehmen(녹음하다)은 분리 동사라 접두사 AUF에 강세. 음성은 auf에서 낮게 갔다가 nehme에서 올려 이어요 →."],
+    ["발음", 8, "Handy", "Handy는 독일어로 ‘휴대폰’, 영어처럼 읽어요: 헨디 [ˈhɛndi]."],
+    ["억양", 9, "@t", "긴 문장 전체가 예/아니요 질문이라 마지막 kann에서 올려요 ↗."],
+    ["강세", 9, "nacharbeiten", "nacharbeiten(복습하다)도 분리 동사: NACH에 강세. nach와 arbeiten을 이어 붙이지 말고 a 앞에서 살짝 끊어요(성문 폐쇄음)."],
+    ["강세", 10, "mich", "Das ist WIRKlich nur für MICH — 진심을 담는 문장. 두 곳을 높게 찍고 Lernen에서 바닥까지 내려요 ↘."],
+    ["억양", 10, "@t", "음성은 Lernen 뒤에 쉬지 않고 바로 Ich lösche …로 이어요. 약속 두 개를 한 흐름으로."],
+    ["발음", 11, "lösche", "ö는 짧게 [œ], 입술을 동그랗게. sch는 [ʃ]: 뢰셰. ‘로세’가 되지 않게."],
+    ["강세", 12, "niemanden", "an NIEmanden WEIter — 마지막 약속. niemanden을 높게, weiter에서 내려 끝내요 ↘. weitergeben은 분리 동사라 WEI에 강세."]
+   ],
+   "why": [
+    ["Hallo Björn, dürfte ich …?", "이름을 부르며 내리고, 짧은 질문은 끝을 올려서 대답을 기다려요."],
+    ["Da Deutsch nicht … verpassen.", "이유는 쉬지 않고 한 흐름으로, 끝에서 내려 닫아요."],
+    ["Wäre es für dich okay, wenn …, nur damit … kann?", "긴 질문은 중간을 →로 이어 가다가 마지막 kann에서 ↗."],
+    ["Das ist wirklich nur für mich …", "약속 세 문장은 천천히, 진심으로. wirklich · mich · niemanden이 뼈대."]
+   ],
+   "idi": [
+    {"de": "Dürfte ich dich kurz etwas fragen?", "tag": "쓸모 있는 문장", "ko": "잠깐 뭐 좀 여쭤봐도 될까요?", "lit": "내가 너에게 잠깐 무언가를 물어도 될까?", "use": "부탁이나 질문을 꺼낼 때 첫마디. Darf ich …?보다 더 공손해요. Sie로 말하는 상대라면 Dürfte ich Sie kurz etwas fragen?", "reg": "공손 · du", "s": 1},
+    {"de": "Angst haben, etwas zu verpassen", "tag": "자주 같이 쓰는 말", "ko": "뭔가를 놓칠까 봐 걱정되다", "lit": "무언가를 놓치는 것에 두려움을 갖다", "use": "Angst haben, … zu + 동사원형. verpassen은 버스·기회·정보를 놓칠 때 두루 써요.", "reg": "중립", "s": 4},
+    {"de": "Wäre es für dich okay, wenn …?", "tag": "쓸모 있는 문장", "ko": "~해도 괜찮을까요?", "lit": "…라면 너에게 괜찮을까?", "use": "허락을 구할 때 아주 쓸모 있는 틀. Wäre es okay, wenn ich kurz das Fenster aufmache?", "reg": "공손 · 구어", "s": 7},
+    {"de": "etwas aufnehmen", "tag": "분리 동사", "ko": "녹음하다, 녹화하다", "lit": "위로 받아들이다", "use": "Ich nehme deine Erklärung auf. 현재형에서는 auf가 문장 끝으로 가요.", "reg": "중립", "s": 8},
+    {"de": "hier am Platz", "tag": "자주 같이 쓰는 말", "ko": "여기 (작업) 자리에서", "lit": "여기 자리에서", "use": "작업대나 책상 앞에서 바로. am Arbeitsplatz = 직장에서.", "reg": "구어", "s": 8},
+    {"de": "etwas nacharbeiten", "tag": "분리 동사", "ko": "(놓친 것을) 복습하다, 보충하다", "lit": "뒤에서 다시 일하다", "use": "Ich arbeite den Stoff abends nach. 교육·학교 상황에서 자주 써요.", "reg": "중립", "s": 9},
+    {"de": "etwas an niemanden weitergeben", "tag": "분리 동사", "ko": "아무에게도 넘기지 않다", "lit": "아무에게도 더 건네지 않다", "use": "Ich gebe die Aufnahme nicht weiter. 녹음·개인정보 이야기에서 상대를 안심시키는 말.", "reg": "중립", "s": 12}
+   ],
+   "checks": [
+    "dürfte … fragen?과 … kann?에서 끝을 올렸다 ↗",
+    "Da Deutsch … 부터 … verpassen까지 쉬지 않고 한 흐름으로 이었다",
+    "Fachbegriffe · Aufnahme · aufnehme · nacharbeiten의 강세를 첫 부분(FACH, AUF, AUF, NACH)에 줬다",
+    "richtig의 -ig를 ‘이히’로, Björn · lösche의 ö를 입술 동그랗게 냈다"
+   ]
+  }
+ ],
+ "fullChecks": [
+  "처음부터 끝까지 멈추지 않고 말했다",
+  "첫 질문 뒤에 Björn이 대답할 틈을 줬다",
+  "모범 음성({dur})과 비슷한 속도였다",
+  "공손하지만 자신 있게, 사과하는 말투가 되지 않았다"
+ ],
+ "tipsTitle": "대화가 이어지면",
+ "tips": [
+  "바로 괜찮다고 하면: „Super, danke dir!“",
+  "망설이면: „Kein Problem, dann mache ich mir einfach Notizen.“ (녹음 대신 메모)",
+  "작업장 규칙이 걱정되면 먼저: „Ist das hier eigentlich erlaubt?“",
+  "설명 중 다시 물을 때: „Kannst du das bitte noch einmal langsamer sagen?“",
+  "끝나고: „Danke, das hilft mir echt weiter!“"
+ ]
+}

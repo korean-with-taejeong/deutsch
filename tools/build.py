@@ -133,7 +133,7 @@ def compile_set(st, tm):
     for sg in S:
         del sg['gap'], sg['para']
     model = dur_ko(tm['dur'])
-    data = {k: st[k] for k in ('id', 'title', 'short', 'h1', 'h1b', 'purpose', 'date', 'when', 'place', 'level') if k in st}
+    data = {k: st[k] for k in ('id', 'title', 'short', 'h1', 'h1b', 'purpose', 'date', 'dday', 'when', 'place', 'level', 'tipsTitle') if k in st}
     data.update({'voice': st['voice']['name'], 'dur': tm['dur'], 'words': W, 'segs': S, 'paras': out_p,
                  'fullChecks': [c.replace('{dur}', model) for c in st.get('fullChecks', [])], 'tips': st.get('tips', [])})
     return data, warn
@@ -171,7 +171,7 @@ def build_index():
             sets.append(s)
     sets.sort(key=lambda s: s.get('date', ''), reverse=True)
     rows = json.dumps([{'id': s['id'], 'title': s['title'], 'h1': s.get('h1', ''), 'purpose': s.get('purpose', ''), 'date': s.get('date', ''),
-                        'place': s.get('place', ''), 'level': s.get('level', '')} for s in sets], ensure_ascii=False).replace('</', '<\\/')
+                        'place': s.get('place', ''), 'level': s.get('level', ''), 'dday': s.get('dday', True)} for s in sets], ensure_ascii=False).replace('</', '<\\/')
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(INDEX.replace('/*__SETS__*/[]', rows))
     print('wrote index.html with', len(sets), 'practice(s)')
 
@@ -222,7 +222,7 @@ const today=new Date();const t0=new Date(today.getFullYear(),today.getMonth(),to
 const dd=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return Math.round((new Date(y,m-1,d)-t0)/864e5)};
 let nextShown=false;
 document.getElementById('list').innerHTML=SETS.map(s=>{const n=dd(s.date),[y,m,d]=(s.date||'--').split('-');
- const chip=n==null?'':n>0?'D-'+n:n===0?'D-day':'끝';const up=n!=null&&n>=0;
+ const chip=(n==null||s.dday===false)?'':n>0?'D-'+n:n===0?'D-day':'끝';const up=s.dday!==false&&n!=null&&n>=0;
  return '<a class="pc'+(up?' nx':'')+'" href="sets/'+encodeURIComponent(s.id)+'.html"><span class="dt"><b>'+esc(+d||'')+'</b><span>'+esc(m?(+m)+'월':'')+'</span></span><span class="pb"><span class="pt">'+esc(s.title)+'</span><span class="meta">'+esc([s.h1,s.purpose,s.place,s.level].filter(Boolean).join(' · '))+'</span><span class="meta">'+esc(s.date)+'</span></span>'+(chip?'<span class="chip'+(up?' y':'')+'">'+chip+'</span>':'')+'</a>'}).join('')||'<p class="lead">아직 연습이 없어요.</p>';
 </script>
 </body>
