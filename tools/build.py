@@ -34,6 +34,7 @@ def compile_set(st, tm):
     seg_gap = tm['segGap']
     for p in st['paras']:
         s0 = len(S)
+        spks = setlib.seg_speakers(p)
         for li, seg in enumerate(p['segs']):
             if seg[1] not in TONES:
                 fail(f'{p["key"]}{li}: tone must be ↘ ↗ →')
@@ -43,6 +44,10 @@ def compile_set(st, tm):
             g = seg_gap[len(S)]
             pause = '' if g is None else ('||' if g >= long_p else '|' if g >= short_p else '')
             S.append({'w': [a, len(W) - 1], 'tone': seg[1], 'pause': pause, 'gap': g, 'laugh': 1 if 'laugh' in seg[2:] else 0, 'para': p['id']})
+            if spks[li]:
+                if spks[li] not in st.get('speakers', {}):
+                    fail(f'{p["key"]}{li}: speaker @{spks[li]} is not in "speakers"')
+                S[-1]['spk'] = spks[li]
         P.append((p, s0, len(S) - 1))
     if len(W) != len(tm['words']):
         fail(f'{len(W)} words in the script but {len(tm["words"])} in the timing file; run tools/audio.py timing again')
@@ -134,7 +139,10 @@ def compile_set(st, tm):
         del sg['gap'], sg['para']
     model = dur_ko(tm['dur'])
     data = {k: st[k] for k in ('id', 'title', 'short', 'h1', 'h1b', 'purpose', 'date', 'dday', 'when', 'place', 'level', 'tipsTitle') if k in st}
-    data.update({'voice': st['voice']['name'], 'dur': tm['dur'], 'words': W, 'segs': S, 'paras': out_p,
+    sp = st.get('speakers')
+    if sp:
+        data['speakers'] = {k: {'label': v.get('label', k), 'name': v.get('voice', {}).get('name', st['voice']['name'])} for k, v in sp.items()}
+    data.update({'voice': ' · '.join(f'{v.get("label", k)}: {v.get("voice", {}).get("name", st["voice"]["name"])}' for k, v in sp.items()) if sp else st['voice']['name'], 'dur': tm['dur'], 'words': W, 'segs': S, 'paras': out_p,
                  'fullChecks': [c.replace('{dur}', model) for c in st.get('fullChecks', [])], 'tips': st.get('tips', [])})
     return data, warn
 

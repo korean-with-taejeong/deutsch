@@ -64,28 +64,60 @@ def cmd_credits():
     print(f'{left} credits left ({used} of {lim} used)')
 
 
+def tts_one(v, text, dict_loc=None):
+    body = {'text': text, 'model_id': v['model'], 'language_code': 'de',
+            'voice_settings': {'stability': v['stability'], 'similarity_boost': v['similarity']}}
+    if dict_loc:
+        did, ver = dict_loc.split(':')
+        body['pronunciation_dictionary_locators'] = [{'pronunciation_dictionary_id': did, 'version_id': ver}]
+    d, h = call(f'/v1/text-to-speech/{v["id"]}/with-timestamps?output_format=mp3_44100_128', body)
+    al = d['alignment']
+    return base64.b64decode(d['audio_base64']), {'chars': al['characters'], 'start': al['character_start_times_seconds'], 'end': al['character_end_times_seconds']}, int(h.get('character-cost') or 0)
+
+
+def voice_for(st, spk):
+    v = dict(st['voice'])
+    if spk:
+        v.update(st['speakers'][spk].get('voice', {}))
+    return v
+
+
 def cmd_tts(set_path, only=None, dict_loc=None):
-    st = setlib.load(set_path); v = st['voice']
+    """one request per paragraph; in a dialogue one request per speaker turn, joined with set["turnGap"] s of silence"""
+    st = setlib.load(set_path)
     out = setlib.paths(st['id'])['parts']; os.makedirs(out, exist_ok=True)
-    before = credits()[0]
+    total = 0
     for p in st['paras']:
         if only and p['id'] not in only:
             continue
         text = setlib.para_text(p)
-        body = {'text': text, 'model_id': v['model'], 'language_code': 'de',
-                'voice_settings': {'stability': v['stability'], 'similarity_boost': v['similarity']}}
-        if dict_loc:
-            did, ver = dict_loc.split(':')
-            body['pronunciation_dictionary_locators'] = [{'pronunciation_dictionary_id': did, 'version_id': ver}]
-        d, h = call(f'/v1/text-to-speech/{v["id"]}/with-timestamps?output_format=mp3_44100_128', body)
-        open(os.path.join(out, p['id'] + '.mp3'), 'wb').write(base64.b64decode(d['audio_base64']))
-        al = d['alignment']
-        json.dump({'text': text, 'chars': al['characters'], 'start': al['character_start_times_seconds'],
-                   'end': al['character_end_times_seconds'], 'source': 'tts', 'cost': h.get('character-cost')},
+        turns = setlib.para_turns(p)
+        pcm_all, chars, start, end, t0 = bytearray(), [], [], [], 0.0
+        gap = float(st.get('turnGap', 0.55))
+        for n, (spk, idx) in enumerate(turns):
+            v = voice_for(st, spk)
+            mp3, al, cost = tts_one(v, setlib.segs_text(p, idx), dict_loc)
+            total += cost
+            tmp = os.path.join(out, f'{p["id"]}.t{n}.mp3'); open(tmp, 'wb').write(mp3)
+            raw = pcm(tmp); dur = len(raw) / 2 / SR
+            if n:
+                chars.append(' '); start.append(round(t0 - gap, 3)); end.append(round(t0, 3))
+            chars += al['chars']; start += [round(x + t0, 3) for x in al['start']]; end += [round(x + t0, 3) for x in al['end']]
+            pcm_all += raw; t0 += dur
+            if n < len(turns) - 1:
+                k = int(round(gap * SR)); pcm_all += b'\0\0' * k; t0 += k / SR
+            print(f'  {p["id"]} turn {n} {spk or "-"} {v.get("name", v["id"])}: {len(al["chars"])} chars, cost {cost}, {dur:.2f}s')
+        if len(turns) == 1:
+            open(os.path.join(out, p['id'] + '.mp3'), 'wb').write(open(os.path.join(out, p['id'] + '.t0.mp3'), 'rb').read())
+        else:
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', '128k', os.path.join(out, p['id'] + '.mp3')],
+                           input=bytes(pcm_all), check=True)
+        if ''.join(chars) != text:
+            sys.exit(f'{p["id"]}: joined alignment text differs from the script')
+        json.dump({'text': text, 'chars': chars, 'start': start, 'end': end, 'source': 'tts', 'cost': total, 'turns': len(turns)},
                   open(os.path.join(out, p['id'] + '.align.json'), 'w'), ensure_ascii=False)
-        print(p['id'], len(text), 'chars', 'cost', h.get('character-cost'), 'audio', round(al['character_end_times_seconds'][-1], 2), 's')
-    after = credits()[0]
-    print(f'used {before - after} credits this run, {after} left')
+        print(p['id'], len(text), 'chars', len(turns), 'turn(s)', round(t0, 2), 's')
+    print(f'used {total} credits this run (from the API), {credits()[0]} left')
 
 
 def cmd_align(set_path, pid, mp3):

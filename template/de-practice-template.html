@@ -77,6 +77,10 @@ h1{font-size:clamp(28px,6.4vw,36px);line-height:1.15;margin:0 0 10px;color:var(-
 .p2{width:9px;border-left:2.5px solid var(--lav);border-right:2.5px solid var(--lav)}
 .lf{display:inline-block;font-family:"IBM Plex Sans KR",sans-serif;font-size:.56em;font-weight:700;color:var(--teal);border:1.5px solid currentColor;border-radius:999px;padding:0 .65em;line-height:1.55;vertical-align:.2em;white-space:nowrap}
 .hm{background:var(--hit);box-shadow:0 0 0 5px var(--hit);border-radius:4px;opacity:1}
+.tl{display:block;margin:0 0 .15em}
+.spk{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;padding:0 .35em;border-radius:.55em;font:700 .6em/1 "IBM Plex Sans KR",sans-serif;vertical-align:.2em;margin-right:.55em;background:var(--bg2);color:var(--at)}
+.spk.s1{color:var(--lav)}
+.sg.myturn{background:var(--hit);box-shadow:0 0 0 3px var(--hit)}
 .tr{color:var(--mut);font-size:calc(16px*var(--z));line-height:1.75;margin:0 0 24px}
 .card{border:1.5px solid var(--line);border-radius:22px;padding:18px 20px;margin:0 0 16px}
 .mh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px}
@@ -257,7 +261,7 @@ const recs = {};
 const rk = key => L.id + ':' + key;
 async function getRec(key){ if (recs[key]) return recs[key]; const v = await idb.get(rk(key)); if (!v || !v.blob) return null; recs[key] = {...v, url: URL.createObjectURL(v.blob)}; return recs[key]; }
 async function saveRec(key, blob, type, ext, t){ if (recs[key]) URL.revokeObjectURL(recs[key].url); const v = {blob, type, ext, t: t || Date.now()}; recs[key] = {...v, url: URL.createObjectURL(blob)}; await idb.put(rk(key), v); }
-const partLabel = key => key === 'full' ? '전체' : '단락' + key.toUpperCase();
+const partLabel = key => key === 'full' ? '전체' : '단락' + ((P.find(p => p.id === key) || {}).key || key.toUpperCase());
 const fileName = (key, r) => [ymd(new Date(r.t)), (L.short || L.id).replace(/[\\/:*?"<>|\s]+/g, ''), partLabel(key)].join('_') + '.' + r.ext;
 
 /* ---------------- audio engine ---------------- */
@@ -268,10 +272,10 @@ function embedded(){ fetch(AUDIO_URI).then(r => r.blob()).then(b => { au.src = U
 if (/^https?:$/.test(location.protocol) && AUDIO_URL) { au.addEventListener('error', function onErr(){ au.removeEventListener('error', onErr); if (!/^blob:|^data:/.test(au.currentSrc || au.src)) embedded(); }); au.src = AUDIO_URL; au.load(); } else embedded();
 audioOK = true; setTimeout(() => { for (const l of app.querySelectorAll('.load')) l.remove(); }, 0);
 function nowSeg(tm){ let i = -1; if (job && job.word == null && tm >= 0) { for (let k = 0; k < S.length; k++) if (tm >= S[k].t[0] && tm < S[k].t[1]) { i = k; break; } } if (i === nowI) return; nowI = i; for (const e of app.querySelectorAll('.sg.now')) e.classList.remove('now'); if (i < 0) return; const els = app.querySelectorAll('.sg[data-s="' + i + '"]'); for (const e of els) e.classList.add('now'); if (job && job.follow && els[0]) { const r = els[0].getBoundingClientRect(); if (r.top < 140 || r.bottom > innerHeight - 140) els[0].scrollIntoView({block: 'center', behavior: 'smooth'}); } }
-function paint(){ const o = (job && job.owner) || (seq && seq.owner); for (const el of app.querySelectorAll('[data-own]')) { const on = el.dataset.own === o; el.classList.toggle('on', on); el.classList.toggle('turn', on && !!(job && job.turn)); const sn = el.querySelector('.sn'); if (sn) sn.textContent = on && seq ? (seq.now === 'u' ? '내 녹음' : '원어민') : ''; }
+function paint(){ const o = (job && job.owner) || (seq && seq.owner); for (const el of app.querySelectorAll('[data-own]')) { const on = el.dataset.own === o; el.classList.toggle('on', on); el.classList.toggle('turn', on && !!(job && job.turn)); const sn = el.querySelector('.sn'); if (sn) sn.textContent = on && seq ? (seq.now === 'u' ? '내 녹음' : '원어민') : on && job && job.rp ? (job.mine ? '내 차례' : '상대') : ''; }
  for (const e of app.querySelectorAll('.w.play')) e.classList.remove('play'); if (job && job.word != null) for (const e of app.querySelectorAll('.w[data-w="' + job.word + '"]')) e.classList.add('play'); }
 function seqStop(){ if (!seq) return; const s = seq; seq = null; if (s.m) { s.m.onended = null; try { s.m.pause(); } catch (e) {} } }
-function stop(keepSeq){ cancelAnimationFrame(raf); clearTimeout(timer); const j = job; job = null; au.pause(); if (!keepSeq) seqStop(); nowSeg(-1); paint(); return j; }
+function stop(keepSeq){ cancelAnimationFrame(raf); clearTimeout(timer); const j = job; job = null; au.pause(); if (!keepSeq) seqStop(); for (const e of app.querySelectorAll('.sg.myturn')) e.classList.remove('myturn'); nowSeg(-1); paint(); return j; }
 function check(){ if (!job || job.wait) return; const tm = au.currentTime; nowSeg(tm); if (tm >= job.en - 0.02 || au.ended) { au.pause(); cancelAnimationFrame(raf); const j = job; if (j.loop) { j.wait = true; j.turn = !!j.gap; nowSeg(-1); paint(); const w = j.gap ? ((j.en - j.st) / (j.rate || 1) + 0.8) : 0.35; timer = setTimeout(() => { if (job !== j) return; j.wait = false; j.turn = false; paint(); try { au.currentTime = j.st; } catch (e) {} j.t0 = performance.now(); j.retried = false; au.play().catch(() => {}); tick(); }, w * 1000); } else { job = null; nowSeg(-1); paint(); if (j.onEnd) j.onEnd(); } return true; } }
 function stalled(){ const j = job; if (!j || j.wait || !j.t0 || performance.now() - j.t0 < 2500) return false; if (au.currentTime > j.st + 0.05 && !au.paused) { j.t0 = 0; return false; }
  if (!j.retried) { j.retried = true; j.t0 = performance.now(); const rate = au.playbackRate; au.load(); au.defaultPlaybackRate = rate; au.playbackRate = rate; try { au.currentTime = j.st; } catch (e) {} au.play().catch(() => {}); return false; }
@@ -302,7 +306,13 @@ function seg(i, o){ o = o || {}; const h = o.hit, sg = S[i], ws = []; for (let j
  if (!o.last && sg.pause) s += '&nbsp;<i class="' + (sg.pause === '||' ? 'p2' : 'p1') + (h === '@p' ? ' hm' : '') + '"></i>';
  if (sg.laugh) s += '&nbsp;<span class="lf' + (h === '@l' ? ' hm' : '') + '" title="웃음 기다리기">웃음</span>';
  return s + ' '; }
-function ann(a, b, it){ let s = ''; for (let i = a; i <= b; i++) s += seg(i, {hit: it && it[1] === i ? it[2] : null, last: i === b}); return s; }
+const SPK = L.speakers ? Object.keys(L.speakers) : [];
+const spkChip = k => k && L.speakers ? '<span class="spk s' + SPK.indexOf(k) + '" title="' + esc(L.speakers[k].name || k) + '">' + esc(L.speakers[k].label || k) + '</span>' : '';
+const turnEnd = i => S[i + 1] && S[i + 1].spk !== S[i].spk;
+function ann(a, b, it){ let s = '', open = false;
+ for (let i = a; i <= b; i++) { if (S[i].spk && (i === a || S[i - 1].spk !== S[i].spk)) { if (open) s += '</span>'; s += '<span class="tl">' + spkChip(S[i].spk); open = true; }
+  s += seg(i, {hit: it && it[1] === i ? it[2] : null, last: i === b || (!!S[i].spk && turnEnd(i))}); }
+ return s + (open ? '</span>' : ''); }
 const annCls = () => 'ann' + (showIPA ? ' ipa' : '');
 const legend = () => '<div class="legend"><span><b class="st">굵게</b> 강세</span><span><span class="tn">→</span>이어서</span><span><span class="tn">↘</span>내림</span><span><span class="tn">↗</span>올림</span><span><i class="p1"></i>짧은 쉼</span><span><i class="p2"></i>긴 쉼</span><span><span class="lf">웃음</span> 웃음 기다리기 (발표에서 1초쯤)</span><span><span class="lgp">[ ]</span> 발음기호 · 누르면 그 단어만</span></div>';
 const ipaRow = () => '<div class="romrow"><button class="sw' + (showIPA ? ' on' : '') + '" data-act="ipa" role="switch" aria-checked="' + showIPA + '" aria-label="IPA 발음기호 보기"></button><span>IPA 발음기호</span></div>';
@@ -332,9 +342,9 @@ function vStep(p, n){ const g = pr(p.id); if (g.step !== n) { g.step = n; savePr
  const kick = '<div class="kick">단락 ' + p.key + ' · ' + esc(p.title) + ' (약 ' + nWords(a, b) + '단어)</div>';
  let body = '', c = '';
  if (n === 1) { const it = p.items[itemIx[p.id] || 0];
-  body = '<h1>모범 표시</h1><p class="lead">표시마다 이유를 읽고, 모범 음성으로 들어 보세요. 문장을 누르면 그 부분만, 발음기호가 붙은 단어를 누르면 그 단어만 들려요.</p>' + pills('p' + p.id, a, b) + legend() + ipaRow() + '<p class="' + annCls() + '" id="txt">' + ann(a, b, it) + '</p><p class="tr">' + esc(p.tr) + '</p><section class="card" id="mk">' + marks(p) + '</section>' + (p.why.length ? '<section class="why"><h3>왜 이렇게 읽나요</h3>' + p.why.map(([x, y]) => '<p><b>' + esc(x) + '</b> — ' + esc(y) + '</p>').join('') + '</section>' : '') + '<h3 class="sec">이 단락의 표현</h3>' + p.idi.map(idCard).join('');
+  body = '<h1>모범 표시</h1><p class="lead">표시마다 이유를 읽고, 모범 음성으로 들어 보세요. 문장을 누르면 그 부분만, 발음기호가 붙은 단어를 누르면 그 단어만 들려요.</p>' + pills('p' + p.id, a, b) + legend() + ipaRow() + '<p class="' + annCls() + '" id="txt">' + ann(a, b, it) + '</p><p class="tr">' + esc(p.tr).replace(/\n/g, '<br>') + '</p><section class="card" id="mk">' + marks(p) + '</section>' + (p.why.length ? '<section class="why"><h3>왜 이렇게 읽나요</h3>' + p.why.map(([x, y]) => '<p><b>' + esc(x) + '</b> — ' + esc(y) + '</p>').join('') + '</section>' : '') + '<h3 class="sec">이 단락의 표현</h3>' + p.idi.map(idCard).join('');
   c = cta('', '덩어리마다 따라 하기', p.id + '-2'); }
- if (n === 2) { body = '<h1>덩어리마다 따라 하세요</h1><p class="lead">하나를 누르면 반복해서 들려요. 따라 말할 수 있을 때까지.</p><div class="pills"><span class="pl">속도</span><button class="pill' + (spd === 1 ? ' sel' : '') + '" data-act="spd" data-v="1">보통</button><button class="pill' + (spd < 1 ? ' sel' : '') + '" data-act="spd" data-v="0.75">느리게</button><span class="pl" style="margin-left:6px">따라 할 틈</span><button class="pill' + (gap ? ' sel' : '') + '" data-act="gap">' + (gap ? '켜짐' : '꺼짐') + '</button></div><p class="tip">틈을 켜면 한 번 들려준 뒤 같은 길이만큼 기다려 줘요. 그 사이에 소리 내어 따라 하세요.</p>' + ipaRow() + '<div style="height:12px"></div>' + loadTxt() + '<div class="chs' + (showIPA ? ' ipa' : '') + '">' + p.chunks.map((q, k) => '<div class="ch" data-act="loop" role="button" tabindex="0" data-own="c' + p.id + k + '" data-st="' + S[q[0]].t[0] + '" data-en="' + S[q[q.length - 1]].t[1] + '"><span class="yt">따라 하세요</span><div class="tx">' + q.map((i, j) => seg(i, {last: j === q.length - 1})).join('') + '</div><span class="rb"><span class="o">' + I.rep + '</span><span class="x">' + I.stop + '</span></span></div>').join('') + '</div>';
+ if (n === 2) { body = '<h1>덩어리마다 따라 하세요</h1><p class="lead">하나를 누르면 반복해서 들려요. 따라 말할 수 있을 때까지.</p><div class="pills"><span class="pl">속도</span><button class="pill' + (spd === 1 ? ' sel' : '') + '" data-act="spd" data-v="1">보통</button><button class="pill' + (spd < 1 ? ' sel' : '') + '" data-act="spd" data-v="0.75">느리게</button><span class="pl" style="margin-left:6px">따라 할 틈</span><button class="pill' + (gap ? ' sel' : '') + '" data-act="gap">' + (gap ? '켜짐' : '꺼짐') + '</button></div><p class="tip">틈을 켜면 한 번 들려준 뒤 같은 길이만큼 기다려 줘요. 그 사이에 소리 내어 따라 하세요.</p>' + ipaRow() + '<div style="height:12px"></div>' + loadTxt() + '<div class="chs' + (showIPA ? ' ipa' : '') + '">' + p.chunks.map((q, k) => '<div class="ch" data-act="loop" role="button" tabindex="0" data-own="c' + p.id + k + '" data-st="' + S[q[0]].t[0] + '" data-en="' + S[q[q.length - 1]].t[1] + '"><span class="yt">따라 하세요</span><div class="tx">' + spkChip(S[q[0]].spk) + q.map((i, j) => seg(i, {last: j === q.length - 1})).join('') + '</div><span class="rb"><span class="o">' + I.rep + '</span><span class="x">' + I.stop + '</span></span></div>').join('') + '</div>';
   c = cta(p.id + '-1', '녹음하고 비교하기', p.id + '-3'); }
  if (n === 3) { body = '<h1>녹음하고 비교하기</h1><p class="lead">표시를 보며 따라 읽고 녹음하세요. 그다음 원어민과 이어 듣거나 번갈아 들으며 비교해요. 몇 번이든 다시 녹음할 수 있어요.</p>' + ipaRow() + '<p class="' + annCls() + '">' + ann(a, b) + '</p>' + pills('p' + p.id, a, b) + recBox(p.id, false) + mine(p.id, a, b, false);
   c = cta(p.id + '-2', '스스로 확인하기', p.id + '-4'); }
@@ -342,7 +352,7 @@ function vStep(p, n){ const g = pr(p.id); if (g.step !== n) { g.step = n; savePr
   c = cta(p.id + '-3', '이 단락 마치기', p.id, 'done'); }
  return h + '<main class="wrap">' + kick + body + '</main>' + c; }
 function vFull(){ const L1 = S.length - 1;
- return hdr({ov: ovTxt(), tt: '전체 리허설', sb: '처음부터 끝까지 · ' + durTxt(0, L1)}) + '<main class="wrap"><div class="kick">' + esc(L.title) + ' (약 ' + nWords(0, L1) + '단어)</div><h1>전체 리허설</h1><p class="lead">' + (L.purpose === '발표' ? '발표하듯' : '실제로 말하듯') + ' 처음부터 끝까지. 들을 때는 지금 읽는 문장이 표시돼요.</p>' + pills('full', 0, L1, true) + ipaRow() + P.map(p => '<p class="' + annCls() + '"><span class="pn">' + p.key + '</span>' + ann(p.segs[0], p.segs[1]) + '</p>').join('') + '<div class="lab2">내 녹음</div>' + mine('full', 0, L1, true) + recBox('full', false) + '<h3 class="sec">리허설 체크</h3>' + checks('full', L.fullChecks || []) + '</main>' + cta('home', '처음 화면으로', 'home'); }
+ return hdr({ov: ovTxt(), tt: '전체 리허설', sb: '처음부터 끝까지 · ' + durTxt(0, L1)}) + '<main class="wrap"><div class="kick">' + esc(L.title) + ' (약 ' + nWords(0, L1) + '단어)</div><h1>전체 리허설</h1><p class="lead">' + (L.purpose === '발표' ? '발표하듯' : '실제로 말하듯') + ' 처음부터 끝까지. 들을 때는 지금 읽는 문장이 표시돼요.</p>' + pills('full', 0, L1, true) + (SPK.length > 1 ? '<div class="pills"><span class="pl">역할 연습</span>' + SPK.map(k => '<button class="pill" data-act="rp" data-me="' + k + '" data-own="rp' + k + '"><span class="o">' + I.play + '나는 ' + esc(L.speakers[k].label || k) + '</span><span class="x">' + I.stop + '<span class="sn"></span> · 멈추기</span></button>').join('') + '</div><p class="tip">상대 대사만 들려주고, 내 차례는 비워 둬요(모범 음성 길이의 1.4배쯤). 내 차례가 되면 그 문장이 파랗게 표시돼요. 아래 ‘녹음하기’를 먼저 누르면 역할 연습을 녹음할 수 있어요.</p>' : '') + ipaRow() + P.map(p => '<p class="' + annCls() + '"><span class="pn">' + p.key + '</span>' + ann(p.segs[0], p.segs[1]) + '</p>').join('') + '<div class="lab2">내 녹음</div>' + mine('full', 0, L1, true) + recBox('full', false) + '<h3 class="sec">리허설 체크</h3>' + checks('full', L.fullChecks || []) + '</main>' + cta('home', '처음 화면으로', 'home'); }
 function vSync(){ const c = syncCfg;
  return hdr({ov: ovTxt(), tt: '기기 연동', sb: '진행 상황과 녹음 맞추기'}) + '<main class="wrap"><h1 style="margin-top:22px">기기 연동</h1><p class="lead">아이폰 · 아이패드 · 맥에서 진행 상황과 녹음을 맞춰요. 내 GitHub <b>비공개</b> 저장소에 저장되고, 접근 키는 이 기기의 브라우저에만 보관돼요. 키가 없거나 인터넷이 끊겨도 앱은 이 기기 안에서 그대로 돌아가요.</p><div class="stat"><div class="lt">' + I.cloud + '</div><div class="sx"><b class="syncst">' + syncTxt() + '</b>' + (c ? '<div class="meta">' + esc(c.repo) + ' · 키 …' + esc(c.token.slice(-4)) + '</div>' : '') + '</div></div>'
  + (c ? '<div class="pills" style="margin-top:16px"><button class="pill" data-act="syncnow">지금 맞추기</button><button class="pill" data-act="syncoff">이 기기 연결 끊기</button></div>' : '')
@@ -399,6 +409,17 @@ async function recToggle(key){ if (mr) { try { mr.stop(); } catch (e) {} return;
   else { recMsg(key, '파일 준비 중…', true); try { const mp3 = await toMp3(raw); await saveRec(key, mp3, 'audio/mpeg', 'mp3'); recMsg(key, ''); } catch (e) { await saveRec(key, raw, raw.type || 'audio/webm', /ogg/.test(type) ? 'ogg' : 'webm'); recMsg(key, 'mp3로 바꾸지 못해서 이 브라우저 형식으로 저장했어요. 일부 기기에서는 재생이 안 될 수 있어요.', true); } }
   fillMine(); syncSoon(800); };
  rec.start(); mrT = Date.now(); mrIv = setInterval(recUI, 250); recUI(); }
+
+/* ---------------- role play (dialogues): the partner's turns play, your turns stay silent ---------------- */
+function turnsOf(){ const out = []; S.forEach((s, i) => { const l = out[out.length - 1]; if (l && l.spk === s.spk) l.b = i; else out.push({spk: s.spk, a: i, b: i}); }); return out; }
+function rpStep(me, own, k){ const T = turnsOf();
+ if (k >= T.length) { stop(); toast('역할 연습 끝!'); return; }
+ const t = T[k], st = S[t.a].t[0], en = S[t.b].t[1];
+ if (t.spk !== me) { play({st, en, rate: 1, owner: own, rp: 1, follow: true, onEnd: () => { job = {owner: own, rp: 1, wait: true}; paint(); timer = setTimeout(() => rpStep(me, own, k + 1), 300); }}); return; }
+ stop(); job = {owner: own, rp: 1, mine: 1, wait: true, turn: true}; const els = [];
+ for (let i = t.a; i <= t.b; i++) for (const e of app.querySelectorAll('.sg[data-s="' + i + '"]')) { e.classList.add('myturn'); els.push(e); }
+ paint(); if (els[0]) { const r = els[0].getBoundingClientRect(); if (r.top < 140 || r.bottom > innerHeight - 140) els[0].scrollIntoView({block: 'center', behavior: 'smooth'}); }
+ timer = setTimeout(() => { if (!job || job.owner !== own) return; for (const e of els) e.classList.remove('myturn'); rpStep(me, own, k + 1); }, ((en - st) * 1.4 + 0.8) * 1000); }
 
 /* ---------------- sync between devices (optional): a private GitHub repo ----------------
    Everything is saved on this device first. When a repo and key are set, sync/<id>.json holds the progress
@@ -481,6 +502,7 @@ app.addEventListener('click', e => {
  if (a === 'seq') { if (seq && seq.owner === own) { stop(); return; } const m = el.closest('.mine').querySelector('audio'); startSeq(own, +el.dataset.st, +el.dataset.en, m, el.dataset.steps.split(''), el.closest('.mine').dataset.key === 'full'); return; }
  if (a === 'save') { doSave(el.dataset.key); return; }
  if (a === 'send') { doSend(el.dataset.key, el); return; }
+ if (a === 'rp') { if (job && job.owner === own) { stop(); return; } rpStep(el.dataset.me, own, 0); return; }
  if (a === 'sendnow') { shareNow(el.dataset.key, el); return; }
  if (a === 'syncsave') { syncConnect(); return; }
  if (a === 'syncnow') { syncNow(); return; }

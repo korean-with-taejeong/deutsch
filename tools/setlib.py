@@ -6,8 +6,10 @@ Segment markup (one string per segment):
   - {...}   the stressed syllable (shown bold + underlined)
   - [...]   IPA, written straight after the word (after its punctuation); shown small above the word
   - |       a short pause inside the segment, after the previous word
-A segment is [markup, tone] or [markup, tone, "laugh"]; tone is ↘ / ↗ / →.
-"laugh" adds a 웃음 marker after the segment: wait for the audience in the real talk.
+A segment is [markup, tone, flags...]; tone is ↘ / ↗ / →. Flags:
+  "laugh"  a 웃음 marker after the segment: wait for the audience in the real talk
+  "@A"     the speaker of this segment in a dialogue (set["speakers"]["A"]); later segments
+           keep the same speaker until another "@X" appears. Each speaker turn gets its own voice.
 """
 import json, os, re
 
@@ -46,6 +48,35 @@ def plain(t):
 def bare(t):
     """word without braces and surrounding punctuation, for matching item targets"""
     return plain(t).strip(PUNCT)
+
+
+def seg_speakers(para):
+    """speaker key for each segment of a paragraph (None when the set has no speakers)"""
+    out, cur = [], None
+    for seg in para['segs']:
+        for f in seg[2:]:
+            if isinstance(f, str) and f.startswith('@'):
+                cur = f[1:]
+        out.append(cur)
+    return out
+
+
+def para_turns(para):
+    """[(speaker, [segment indices])] — consecutive segments of the same speaker"""
+    turns = []
+    for i, spk in enumerate(seg_speakers(para)):
+        if turns and turns[-1][0] == spk:
+            turns[-1][1].append(i)
+        else:
+            turns.append((spk, [i]))
+    return turns
+
+
+def segs_text(para, idx):
+    out = []
+    for i in idx:
+        out.extend(plain(w['t']) for w in parse_seg(para['segs'][i][0]))
+    return ' '.join(out)
 
 
 def para_text(para):
