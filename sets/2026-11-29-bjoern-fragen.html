@@ -193,6 +193,8 @@ details.tips[open] summary::after{content:"–"}
 details.tips ul{margin:0 0 14px;padding-left:20px;color:var(--ink);font-size:calc(16px*var(--z));line-height:1.7}
 .foot{font-size:12.5px;color:var(--dim);margin:22px 0 0}
 .pn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--bg2);color:var(--at);font-size:13px;font-weight:700;margin-right:8px;vertical-align:.1em;font-family:"IBM Plex Sans KR",sans-serif;line-height:1}
+.upd{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:10;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--cta);color:var(--ctai);font-weight:700;padding:12px 16px;border-radius:16px;max-width:656px;margin:0 auto}
+.upd button{background:var(--y);color:var(--yi);font-weight:700;border-radius:999px;padding:8px 14px;flex:none}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--y);color:var(--yi);font-weight:700;padding:12px 20px;border-radius:22px;z-index:9;width:max-content;max-width:min(92vw,560px);text-align:center;line-height:1.45;animation:tu .3s ease}
 @keyframes tu{from{opacity:0;transform:translate(-50%,10px)}}
 .load{font-size:13px;color:var(--dim);margin:-8px 0 14px}
@@ -210,6 +212,7 @@ const AUDIO_URI = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLj
 const AUDIO_URL = "../audio/2026-11-29-bjoern-fragen.mp3";
 const LAME_SRC = "../vendor/lame.min.js";
 const INDEX_URL = "../index.html";
+const BUILD = "5d0233f442";
 const W = L.words, S = L.segs, P = L.paras;
 const STEPS = ['모범 표시', '덩어리마다 따라 하기', '녹음하고 비교하기', '스스로 확인하기'];
 const TYPEK = {'강세': 0, '억양': 1, '쉼': 2, '발음': 3};
@@ -514,6 +517,14 @@ app.addEventListener('change', e => { const x = e.target; if (x.matches('input[t
 app.addEventListener('keydown', e => { const c = e.target.closest('.ch'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
 document.addEventListener('keydown', e => { if (!/^#[a-z]-1$/.test(location.hash) || e.target.closest('input,textarea')) return; if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const b = app.querySelector('[data-act=item][data-d="' + (e.key === 'ArrowLeft' ? -1 : 1) + '"]'); if (b && !b.disabled) b.click(); } });
 try { if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({title: L.title, artist: 'Deutsch 발음 연습 · ' + L.voice, album: L.h1}); navigator.mediaSession.setActionHandler('play', () => { au.play().catch(() => {}); }); navigator.mediaSession.setActionHandler('pause', () => { au.pause(); }); navigator.mediaSession.setActionHandler('stop', () => { stop(); }); } } catch (e) {}
+/* newer version? GitHub Pages can hand out an older copy for a few minutes after an update */
+(function(){ if (!/^https?:$/.test(location.protocol)) return; const t0 = Date.now();
+ fetch('../versions.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(v => { const nv = v && v[L.id]; if (!nv || nv === BUILD) return;
+  const target = location.pathname + '?v=' + nv + location.hash;
+  if (new URLSearchParams(location.search).get('v') === nv) return;
+  if (!job && !mr && !seq && Date.now() - t0 < 6000) { location.replace(target); return; }
+  const d = document.createElement('div'); d.className = 'upd'; d.innerHTML = '<span>새 버전이 있어요</span><button type="button">새로고침</button>'; d.querySelector('button').onclick = () => location.replace(location.pathname + '?v=' + nv + location.hash); document.body.appendChild(d);
+ }).catch(() => {}); })();
 window.addEventListener('hashchange', render);
 render();
 if (syncCfg) syncNow();

@@ -9,7 +9,7 @@ Reads   template/de-practice-template.html, sets/<id>.json (content), sets/<id>.
 Writes  sets/<id>.html (one self-contained page, audio inside) and index.html (list of all practices).
 Checks  every marked word exists in its sentence, pause marks match real pauses in the audio.
 """
-import base64, glob, html, json, os, sys
+import base64, glob, hashlib, html, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import setlib
@@ -163,10 +163,16 @@ def build(set_path):
               .replace('/*__AUDIOURL__*/', '../' + st['audio'])
               .replace('/*__LAME__*/', '../vendor/lame.min.js')
               .replace('/*__INDEX__*/', '../index.html'))
-    for ph in ('/*__TITLE__*/', '/*__SET__*/', '/*__AUDIO__*/', '/*__AUDIOURL__*/', '/*__LAME__*/', '/*__INDEX__*/'):
+    ver = hashlib.sha1(out.encode('utf-8')).hexdigest()[:10]  # changes whenever the page changes
+    out = out.replace('/*__BUILD__*/', ver)
+    for ph in ('/*__TITLE__*/', '/*__SET__*/', '/*__AUDIO__*/', '/*__AUDIOURL__*/', '/*__LAME__*/', '/*__INDEX__*/', '/*__BUILD__*/'):
         if ph in out:
             fail('placeholder left: ' + ph)
     open(P['html'], 'w', encoding='utf-8').write(out)
+    vp = os.path.join(ROOT, 'versions.json')
+    vers = json.load(open(vp, encoding='utf-8')) if os.path.exists(vp) else {}
+    vers[st['id']] = ver
+    json.dump(vers, open(vp, 'w', encoding='utf-8'), indent=1, sort_keys=True)
     print('wrote', os.path.relpath(P['html'], ROOT), len(out) // 1024, 'KB,', len(data['words']), 'words,', len(data['segs']), 'sentences')
 
 
@@ -179,8 +185,10 @@ def build_index():
         if os.path.exists(setlib.paths(s['id'])['html']):
             sets.append(s)
     sets.sort(key=lambda s: s.get('date', ''), reverse=True)
+    vp = os.path.join(ROOT, 'versions.json')
+    vers = json.load(open(vp, encoding='utf-8')) if os.path.exists(vp) else {}
     rows = json.dumps([{'id': s['id'], 'title': s['title'], 'h1': s.get('h1', ''), 'purpose': s.get('purpose', ''), 'date': s.get('date', ''),
-                        'place': s.get('place', ''), 'level': s.get('level', ''), 'dday': s.get('dday', True)} for s in sets], ensure_ascii=False).replace('</', '<\\/')
+                        'place': s.get('place', ''), 'level': s.get('level', ''), 'dday': s.get('dday', True), 'v': vers.get(s['id'], '')} for s in sets], ensure_ascii=False).replace('</', '<\\/')
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(INDEX.replace('/*__SETS__*/[]', rows))
     print('wrote index.html with', len(sets), 'practice(s)')
 
@@ -232,7 +240,8 @@ const dd=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return Mat
 let nextShown=false;
 document.getElementById('list').innerHTML=SETS.map(s=>{const n=dd(s.date),[y,m,d]=(s.date||'--').split('-');
  const chip=(n==null||s.dday===false)?'':n>0?'D-'+n:n===0?'D-day':'끝';const up=s.dday!==false&&n!=null&&n>=0;
- return '<a class="pc'+(up?' nx':'')+'" href="sets/'+encodeURIComponent(s.id)+'.html"><span class="dt"><b>'+esc(+d||'')+'</b><span>'+esc(m?(+m)+'월':'')+'</span></span><span class="pb"><span class="pt">'+esc(s.title)+'</span><span class="meta">'+esc([s.h1,s.purpose,s.place,s.level].filter(Boolean).join(' · '))+'</span><span class="meta">'+esc(s.date)+'</span></span>'+(chip?'<span class="chip'+(up?' y':'')+'">'+chip+'</span>':'')+'</a>'}).join('')||'<p class="lead">아직 연습이 없어요.</p>';
+ return '<a class="pc'+(up?' nx':'')+'" data-id="'+esc(s.id)+'" href="sets/'+encodeURIComponent(s.id)+'.html'+(s.v?'?v='+s.v:'')+'"><span class="dt"><b>'+esc(+d||'')+'</b><span>'+esc(m?(+m)+'월':'')+'</span></span><span class="pb"><span class="pt">'+esc(s.title)+'</span><span class="meta">'+esc([s.h1,s.purpose,s.place,s.level].filter(Boolean).join(' · '))+'</span><span class="meta">'+esc(s.date)+'</span></span>'+(chip?'<span class="chip'+(up?' y':'')+'">'+chip+'</span>':'')+'</a>'}).join('')||'<p class="lead">아직 연습이 없어요.</p>';
+fetch('versions.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(!v)return;for(const a of document.querySelectorAll('a.pc[data-id]')){const n=v[a.dataset.id];if(n)a.href='sets/'+encodeURIComponent(a.dataset.id)+'.html?v='+n}}).catch(()=>{});
 </script>
 </body>
 </html>
