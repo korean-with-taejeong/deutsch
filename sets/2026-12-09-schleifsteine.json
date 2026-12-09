@@ -1,0 +1,160 @@
+{
+ "id": "2026-12-09-schleifsteine",
+ "title": "Schleifsteine – Fragen",
+ "short": "Schleifsteine",
+ "h1": "Schleifsteine – Fragen",
+ "h1b": "숫돌에 대해 묻고 답 듣기",
+ "purpose": "일상 대화",
+ "date": "2026-12-09",
+ "dday": false,
+ "place": "Swatch Group",
+ "level": "B2",
+ "voice": {"name": "Leon", "id": "KJGvwDt0zADAAvDmMQEN", "model": "eleven_v4", "stability": 0.69, "similarity": 0.75},
+ "speakers": {
+  "T": {"label": "Tae", "voice": {"name": "Leon", "id": "KJGvwDt0zADAAvDmMQEN"}},
+  "A": {"label": "Ausbilder", "voice": {"name": "Christian Plasa", "id": "z1EhmmPwF0ENGYE8dBE6"}}
+ },
+ "turnGap": 0.55,
+ "audio": "audio/2026-12-09-schleifsteine.mp3",
+ "gap": 0.75,
+ "paras": [
+  {
+   "id": "a", "key": "1", "title": "건식·습식, Arkansas",
+   "segs": [
+    ["Ent{schul}digung,[ɛntˈʃʊldɪɡʊŋ] darf ich {kurz} etwas zu den {Schleif}steinen[ˈʃlaɪfˌʃtaɪnən] fragen?", "↗", "@T"],
+    ["{Klar}, {frag} ruhig.[ˈʁuːɪç]", "↘", "@A"],
+    ["Wann benutzen wir die Steine {tro}cken[ˈtʁɔkn̩] und wann {nass}?[nas]", "↘", "@T"],
+    ["Das {hängt}[hɛŋt] vom {Stein} ab.", "↘", "@A"],
+    ["{Was}sersteine[ˈvasɐˌʃtaɪnə] benutzt man immer mit Wasser,", "↘"],
+    ["{Öl}steine[ˈøːlˌʃtaɪnə] wie den Arkansas mit {Öl}.[øːl]", "↘"],
+    ["{Tro}cken nehmen wir eigentlich nur Ke{ra}miksteine.[keˈʁaːmɪkˌʃtaɪnə]", "↘"],
+    ["Wo{für}[voˈfyːɐ] genau ist der Arkansas-Stein {da}?", "↗", "@T"],
+    ["Der {Ar}kansas ist ein {sehr} feiner Naturstein,[naˈtuːɐˌʃtaɪn] ein {Ab}ziehstein.[ˈaptsiːˌʃtaɪn]", "↘", "@A"],
+    ["Damit nimmst du {kaum} Materi{al}[mateˈʁjaːl] ab,", "→"],
+    ["sondern machst die Schneide[ˈʃnaɪdə] {glatt} und {scharf} –", "↘"],
+    ["zum Beispiel beim {Sti}chel[ˈʃtɪçl̩] –", "↘"],
+    ["und ent{fernst}[ɛntˈfɛʁnst] den {Grat}.[ɡʁaːt]", "↘"]
+   ],
+   "chunks": [[0], [1], [2], [3], [4, 5], [6], [7], [8], [9, 10], [11, 12]],
+   "tr": "Tae: 실례합니다, 숫돌에 대해 잠깐 여쭤봐도 될까요?\n트레이너: 그럼, 편하게 물어봐.\nTae: 숫돌은 언제 건식으로, 언제 습식으로 써요?\n트레이너: 숫돌마다 달라. 물숫돌은 항상 물이랑, Arkansas 같은 오일숫돌은 오일이랑 써. 건식으로는 사실 세라믹 숫돌만 써.\nTae: Arkansas 숫돌은 정확히 어디에 쓰는 거예요?\n트레이너: Arkansas는 아주 고운 천연석이고, 마무리용 숫돌(Abziehstein)이야. 재료는 거의 깎아 내지 않고 날을 매끄럽고 날카롭게 다듬어 — 예를 들면 조각칼(Stichel)에서 — 그리고 버(Grat)를 없애지.",
+   "items": [
+    ["억양", 0, "@t", "예/아니요 질문이라 끝을 올려요 ↗. 음성은 Schleifsteinen에서 낮게 내려갔다가 fragen에서 쭉 올라가요."],
+    ["발음", 0, "Entschuldigung", "ent-SCHUL-di-gung, 강세는 둘째 음절. sch는 [ʃ], 끝 ng는 콧소리 [ŋ]: 엔트슐디궁."],
+    ["발음", 0, "Schleifsteinen", "Schleif + Steine 복합어라 첫 요소 SCHLEIF에 강세. 두 번째 st도 요소 첫머리라 [ʃt]: 슐라이프슈타이넨."],
+    ["강세", 1, "frag", "Klar, FRAG ruhig — ruhig는 ‘편하게 ~해’라는 뜻이라 힘을 빼요. 끝 -ig는 [ɪç] ‘이히’."],
+    ["강세", 2, "nass", "trocken ↔ nass 대조. 두 단어에 힘을 주고, 의문사 질문이라 nass에서 내려요 ↘."],
+    ["발음", 2, "trocken", "o는 짧게, -en은 거의 [n̩]: 트로큰. tr 사이에 ‘으’를 넣지 않아요."],
+    ["강세", 3, "Stein", "Das HÄNGT vom STEIN ab = 숫돌마다 달라요. abhängen은 분리 동사라 ab이 문장 끝으로 가요."],
+    ["억양", 4, "@t", "쉼표지만 음성은 Wasser에서 내려요 ↘. 다음 줄(Ölsteine … mit Öl)과 같은 모양으로 짝을 맞춰요."],
+    ["강세", 5, "Öl", "ÖLsteine … mit ÖL — Wasser ↔ Öl 대조라 Öl에 힘. ö는 길게 [øː], 입술을 동그랗게."],
+    ["강세", 6, "Trocken", "TROcken을 문장 맨 앞에 두고 높게 — ‘건식으로는’이라는 화제예요. Keramik은 ke-RA-mik."],
+    ["억양", 7, "@t", "의문사 질문은 보통 내리지만, 음성은 끝 da에서 올려 부드럽게 물어요 ↗. 강세는 wo-FÜR."],
+    ["발음", 7, "Wofür", "w는 [v], ü는 길게 [yː], 끝 r은 ‘어’처럼 약하게: 보퓌어."],
+    ["강세", 8, "Abziehstein", "Abziehstein(마무리 숫돌)은 분리 동사 abziehen에서 온 말이라 AB에 강세. 음성은 Arkansas의 AR과 sehr에도 힘을 줘요."],
+    ["강세", 9, "Material", "Material은 ma-te-ri-AL, 끝음절 강세. kaum Material ab = 거의 깎아 내지 않는다."],
+    ["억양", 9, "@t", "ab에서 올려 이어요 →. ‘…가 아니라(sondern)’가 나온다는 신호."],
+    ["강세", 10, "glatt", "GLATT und SCHARF — 결과 두 가지에 힘. 음성은 scharf에서 한 번 내리고 짧게 쉬어요."],
+    ["발음", 11, "Stichel", "Stichel(조각칼)은 단어 첫머리 st가 [ʃt], i 뒤 ch는 ‘히’ [ç]: 슈티히엘."],
+    ["강세", 12, "Grat", "ent-FERNST den GRAT — Grat(버, 깎고 남은 거스러미)는 a를 길게 [aː]: 그라-트."]
+   ],
+   "why": [
+    ["Entschuldigung, darf ich …? ↗", "말을 걸 때는 공손하게 시작하고 끝을 올려 대답을 기다려요."],
+    ["trocken ↔ nass, Wasser ↔ Öl", "대조되는 단어에 힘을 주면 질문과 대답의 핵심이 바로 들려요."],
+    ["Das hängt vom Stein ab.", "대답의 첫 문장은 짧게 정리하고 내려요. 자세한 설명은 그다음에."],
+    ["…, sondern … – zum Beispiel … – und …", "설명이 길면 덩어리마다 짧게 끊되 끝까지 한 흐름으로."]
+   ],
+   "idi": [
+    {"de": "Darf ich kurz etwas zu … fragen?", "tag": "쓸모 있는 문장", "ko": "~에 대해 잠깐 여쭤봐도 될까요?", "lit": "~에 대해 잠깐 무언가를 물어도 될까요?", "use": "질문을 꺼낼 때. zu + 3격: zu den Schleifsteinen, zu diesem Werkzeug.", "reg": "공손", "s": 0},
+    {"de": "Frag ruhig!", "tag": "쓸모 있는 문장", "ko": "편하게 물어봐!", "lit": "조용히 물어봐", "use": "ruhig = ‘부담 갖지 말고’. Komm ruhig rein! 처럼도 써요.", "reg": "구어", "s": 1},
+    {"de": "trocken / nass benutzen", "tag": "자주 같이 쓰는 말", "ko": "건식 / 습식으로 쓰다", "lit": "마른 / 젖은 상태로 쓰다", "use": "trocken schleifen, nass schleifen(건식·습식 연마)으로도 말해요.", "reg": "기술 용어", "s": 2},
+    {"de": "Das hängt von … ab.", "tag": "분리 동사", "ko": "그건 ~에 달려 있어", "lit": "그건 ~에 매달려 있다", "use": "abhängen von + 3격. Es hängt vom Material ab.", "reg": "중립", "s": 3},
+    {"de": "Wofür ist … da?", "tag": "쓸모 있는 문장", "ko": "~은 어디에 쓰는 거예요?", "lit": "~은 무엇을 위해 거기 있나?", "use": "도구의 용도를 물을 때. Wofür ist dieses Werkzeug da?", "reg": "중립", "s": 7},
+    {"de": "Material abnehmen", "tag": "분리 동사", "ko": "재료를 깎아 내다", "lit": "재료를 떼어 내다", "use": "Damit nimmst du kaum Material ab. 연마·가공에서 자주 써요.", "reg": "기술 용어", "s": 9},
+    {"de": "den Grat entfernen", "tag": "자주 같이 쓰는 말", "ko": "버(거스러미)를 없애다", "lit": "모서리 돌기를 제거하다", "use": "한 단어로 entgraten(버를 제거하다)이라고도 해요.", "reg": "기술 용어", "s": 12}
+   ],
+   "checks": [
+    "Entschuldigung, … fragen?에서 끝을 올렸다 ↗",
+    "trocken ↔ nass, Wasser ↔ Öl 대조가 강세로 들린다",
+    "Material(AL), Abziehstein(AB), Keramik(RA)의 강세가 맞다",
+    "Stichel · Schleifsteinen의 st를 [ʃt]로, ruhig의 -ig를 ‘이히’로 냈다"
+   ]
+  },
+  {
+   "id": "b", "key": "2", "title": "오일·관리·청소",
+   "segs": [
+    ["Ich habe ihn {tro}cken benutzt und {kaum} einen {Un}terschied[ˈʊntɐʃiːt] gemerkt.[ɡəˈmɛʁkt]", "↘", "@T"],
+    ["Muss man {im}mer {Öl} benutzen?", "↗"],
+    ["{Ja}, beim Arkansas {im}mer ein paar Tropfen[ˈtʁɔpfn̩] Öl.", "↘", "@A"],
+    ["Das Öl spült[ʃpyːlt] die feinen Me{tall}späne[meˈtalˌʃpɛːnə] {weg}.", "↘"],
+    ["{Tro}cken setzen sich die Poren[ˈpoːʁən] schnell {zu},", "↘"],
+    ["und der Stein greift[ɡʁaɪft] {kaum} noch.", "↘"],
+    ["Wie {pfle}ge[ˈpfleːɡə] ich die Steine nach dem Ge{brauch}?[ɡəˈbʁaʊx]", "↘", "@T"],
+    ["Wie {rei}nige[ˈʁaɪnɪɡə] ich sie, wenn sie {zu}gesetzt[ˈtsuːɡəˌzɛtst] sind?", "↘"],
+    ["Nach der {Ar}beit wischst[vɪʃst] du das alte Öl mit einem Tuch {ab},", "→", "@A"],
+    ["gibst einen dünnen[ˈdʏnən] Film {fri}sches Öl {drauf}", "→"],
+    ["und legst sie zu{rück} in die {Schach}tel.[ˈʃaxtl̩]", "↘"],
+    ["Wenn sie {zu}gesetzt sind,", "→"],
+    ["{schrubbst}[ʃʁʊpst] du sie mit Pe{tro}leum[peˈtʁoːleʊm] und einer {Bürs}te[ˈbʏʁstə]", "→"],
+    ["und wischst sie {gut} ab.", "↘"]
+   ],
+   "chunks": [[0], [1], [2], [3], [4, 5], [6], [7], [8], [9, 10], [11, 12], [13]],
+   "tr": "Tae: 건식으로 써 봤는데 차이를 거의 못 느꼈어요. 항상 오일을 써야 하나요?\n트레이너: 응, Arkansas는 항상 오일 몇 방울. 오일이 고운 쇳가루를 씻어 내. 건식으로 쓰면 숫돌 구멍이 금방 막혀서 거의 안 먹혀.\nTae: 숫돌은 쓰고 나서 어떻게 관리해요? 막히면 어떻게 청소해요?\n트레이너: 작업이 끝나면 헌 오일을 천으로 닦아 내고, 새 오일을 얇게 바른 다음 상자에 다시 넣어. 막혔으면 석유(Petroleum)와 솔로 문질러 씻고 잘 닦아 내.",
+   "items": [
+    ["강세", 0, "Unterschied", "TROcken … KAUM einen UNterschied — 세 곳에 힘. Unterschied의 끝 d는 [t]."],
+    ["쉼", 0, "@p", "질문 전 긴 쉼(||). 상황을 말하고 숨을 고른 뒤 질문해요."],
+    ["억양", 1, "@t", "예/아니요 질문이라 끝까지 올려요 ↗. 음성은 immer부터 올라가 benutzen까지 높게 가요."],
+    ["강세", 2, "immer", "JA, beim Arkansas IMmer — ‘항상’이 대답의 핵심. 뒤 Öl에서 내려 끝내요 ↘."],
+    ["발음", 2, "Tropfen", "pf는 입술을 붙였다 떼며 [pf] 한 번에: 트로프픈. ‘트로펜’처럼 p를 빼지 않아요."],
+    ["강세", 3, "weg", "wegspülen은 분리 동사라 WEG에 강세. 문장 끝 weg에 힘을 주고 내려요 ↘."],
+    ["발음", 3, "spült", "단어 첫머리 sp는 [ʃp], ü는 길게: 슈퓔트."],
+    ["강세", 4, "zu", "sich zusetzen(막히다)도 분리 동사: 끝의 ZU를 높게 찍고 바로 내려요. 쉬지 않고 und로 이어요."],
+    ["발음", 5, "greift", "gr 사이에 ‘으’ 없이, ei는 [aɪ]: 그라이프트. greifen = (숫돌이) 먹히다, 잘 깎이다."],
+    ["강세", 6, "pflege", "Wie PFLEge ich … nach dem GeBRAUCH — pfl은 입술 [pf]와 [l]을 한 번에, ‘프플’이 되지 않게."],
+    ["발음", 6, "Gebrauch", "au 뒤 ch는 목 안쪽 ‘흐’ [x]: 게브라우흐."],
+    ["강세", 7, "zugesetzt", "ZUgesetzt — 분리 동사 zusetzen의 과거분사도 zu에 강세. 음성에서 이 문장의 가장 높은 곳이에요."],
+    ["억양", 8, "@t", "ab에서 올리고 쉬지 않고 이어요 →. 닦고 → 바르고 → 넣는 순서를 한 흐름으로."],
+    ["강세", 8, "ab", "abwischen은 분리 동사라 문장 끝 AB에 강세: wischst du … AB."],
+    ["발음", 9, "dünnen", "ü는 짧게 [ʏ], 입술을 동그랗게: 뒤넨. ‘두넨’이 되지 않게."],
+    ["강세", 10, "Schachtel", "zuRÜCK in die SCHACHtel — a 뒤 ch는 ‘흐’ [x], 끝 -el은 [l̩]: 샤흐틀."],
+    ["억양", 11, "@t", "Wenn-절 끝 sind에서 올려 이어요 →. 음성은 zugesetzt를 높게 찍었다가 sind에서 다시 올라가요."],
+    ["강세", 12, "Petroleum", "Petroleum = pe-TRO-le-um, 둘째 음절 강세. 음성은 tro에서 낮게 시작해 올라가요."],
+    ["발음", 12, "schrubbst", "bb는 st 앞이라 [p]: 슈루프스트. 자음이 이어져도 ‘으’를 넣지 않아요."],
+    ["강세", 13, "gut", "und wischst sie GUT ab — 마지막은 차분하게 내려요 ↘."]
+   ],
+   "why": [
+    ["상황 → 질문", "Ich habe ihn trocken benutzt …(상황)를 말하고 긴 쉼 뒤에 질문해요. 질문만 끝을 올려요."],
+    ["분리 동사 강세", "wegspülen, zusetzen, abwischen: 문장 끝에 떨어져 있어도 접두사(weg, zu, ab)에 힘."],
+    ["Nach der Arbeit …, …, und …", "순서 설명은 →로 이어 가다 마지막(Schachtel)에서 내려요."],
+    ["Wenn sie zugesetzt sind, …", "조건(Wenn-절)은 올려 이어 가고, 해결 방법에서 내려요."]
+   ],
+   "idi": [
+    {"de": "kaum einen Unterschied merken", "tag": "자주 같이 쓰는 말", "ko": "차이를 거의 못 느끼다", "lit": "차이를 거의 알아채지 못하다", "use": "Ich habe kaum einen Unterschied gemerkt. merken = 알아차리다.", "reg": "중립", "s": 0},
+    {"de": "etwas wegspülen", "tag": "분리 동사", "ko": "~을 씻어 내다", "lit": "~을 헹궈 없애다", "use": "Das Öl spült die Späne weg.", "reg": "중립", "s": 3},
+    {"de": "sich zusetzen / zugesetzt sein", "tag": "분리 동사", "ko": "(숫돌·필터가) 막히다 / 막혀 있다", "lit": "스스로 덮이다", "use": "Der Stein setzt sich zu. Der Stein ist zugesetzt.", "reg": "기술 용어", "s": 4},
+    {"de": "Der Stein greift.", "tag": "자주 같이 쓰는 말", "ko": "숫돌이 잘 먹힌다(잘 깎인다)", "lit": "돌이 붙잡는다", "use": "Der Stein greift kaum noch. = 거의 안 먹혀요.", "reg": "구어 · 작업장", "s": 5},
+    {"de": "nach dem Gebrauch", "tag": "자주 같이 쓰는 말", "ko": "사용 후에", "lit": "사용 후에", "use": "vor dem Gebrauch = 사용 전에. 설명서에 자주 나와요.", "reg": "중립", "s": 6},
+    {"de": "etwas abwischen", "tag": "분리 동사", "ko": "~을 닦아 내다", "lit": "~을 문질러 떼다", "use": "Du wischst das Öl ab.", "reg": "중립", "s": 8}
+   ],
+   "checks": [
+    "Muss man immer Öl benutzen?에서 끝을 올렸다 ↗",
+    "분리 동사 wegspülen · zusetzen · abwischen의 접두사에 힘을 줬다",
+    "pflege · Tropfen의 pf, schrubbst의 자음 묶음을 ‘으’ 없이 냈다",
+    "트레이너의 설명을 끊지 않고 한 흐름으로 따라 했다"
+   ]
+  }
+ ],
+ "fullChecks": [
+  "역할 연습으로 Tae와 Ausbilder를 한 번씩 해 봤다",
+  "질문 네 개를 원고 없이 말할 수 있다",
+  "트레이너 대답에서 핵심 단어(Öl, zugesetzt, Petroleum)를 알아들었다",
+  "모범 음성({dur})과 비슷한 속도였다"
+ ],
+ "tipsTitle": "알아 두기",
+ "tips": [
+  "트레이너 대답은 일반적으로 많이 쓰는 방법이에요. 작업장마다 쓰는 오일·세척제가 다를 수 있으니 실제로는 Ausbilder의 방식을 따르세요.",
+  "아주 고운 투명(translucent) Arkansas는 일부러 건식으로 쓰는 사람도 있어요. 궁금하면: „Gibt es auch Steine, die man trocken benutzt?“",
+  "용어: der Schleifstein 숫돌 · der Abziehstein 마무리 숫돌 · der Wasserstein 물숫돌 · der Ölstein 오일숫돌 · der Stichel 조각칼 · der Grat 버(거스러미)",
+  "대답이 빨라 못 알아들으면: „Kannst du das bitte noch einmal langsamer erklären?“",
+  "끝나고: „Danke, das hilft mir sehr!“"
+ ]
+}
