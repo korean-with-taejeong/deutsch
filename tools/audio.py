@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import setlib
 
 API = 'https://api.elevenlabs.io'
-LET = re.compile(r'[A-Za-zÄÖÜäöüß0-9]')
+LET = re.compile(r'[^\W_]')
 SR = 44100
 
 
@@ -65,7 +65,7 @@ def cmd_credits():
 
 
 def tts_one(v, text, dict_loc=None):
-    body = {'text': text, 'model_id': v['model'], 'language_code': 'de',
+    body = {'text': text, 'model_id': v['model'], 'language_code': v.get('lang', 'de'),
             'voice_settings': {'stability': v['stability'], 'similarity_boost': v['similarity']}}
     if dict_loc:
         did, ver = dict_loc.split(':')
@@ -77,6 +77,7 @@ def tts_one(v, text, dict_loc=None):
 
 def voice_for(st, spk):
     v = dict(st['voice'])
+    v.setdefault('lang', st.get('lang', 'de'))
     if spk:
         v.update(st['speakers'][spk].get('voice', {}))
     return v

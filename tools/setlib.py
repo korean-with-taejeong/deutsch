@@ -15,7 +15,7 @@ import json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOKEN = re.compile(r'^(?P<t>.+?)(?:\[(?P<ipa>[^\]]+)\])?$')
-PUNCT = '„“”"‚‘’\'.,:;!?–—()…'
+PUNCT = '„“”"‚‘’\'«».,:;!?–—()…'
 
 
 def load(path):

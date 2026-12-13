@@ -142,7 +142,7 @@ def compile_set(st, tm):
             items.append([ty, gi, ref, tx])
         out_p.append({'id': p['id'], 'key': p['key'], 'title': p['title'], 'segs': [s0, s1],
                       'chunks': [[G(x, 'chunk') for x in c] for c in p['chunks']], 'tr': p['tr'], 'items': items,
-                      'why': p.get('why', []), 'idi': [dict(d, s=G(d['s'], 'expression')) for d in p.get('idi', [])], 'checks': p['checks']})
+                      'why': p.get('why', []), 'gram': p.get('gram', []), 'idi': [dict(d, s=G(d['s'], 'expression')) for d in p.get('idi', [])], 'checks': p['checks']})
     # practice words: marked on screen wherever they occur
     focus = [f.lower() for f in st.get('focus', [])]
     for f in focus:
@@ -190,7 +190,7 @@ def build(set_path):
     data, warn = compile_set(st, tm)
     for w in warn:
         print('  check:', w)
-    tpl = open(os.path.join(ROOT, 'template', 'de-practice-template.html'), encoding='utf-8').read()
+    tpl = open(os.path.join(ROOT, 'template', st.get('template', 'de-practice-template.html')), encoding='utf-8').read()
     audio = open(os.path.join(ROOT, st['audio']), 'rb').read()
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     out = (tpl.replace('/*__TITLE__*/', html.escape(st['h1'] + ' · ' + st['title']))
@@ -234,7 +234,7 @@ INDEX = r'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Deutsch · 발음 연습</title>
+<title>발음 연습 · Deutsch · Français</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%23F28C28%22/%3E%3Cpath d=%22M16 8v8l5 3%22 stroke=%22%232B1700%22 stroke-width=%223%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -261,7 +261,7 @@ h1{font-size:clamp(28px,6.4vw,36px);line-height:1.15;margin:4px 0 10px;color:var
 </head>
 <body>
 <main>
-<div class="ov">Deutsch · 발음 연습</div>
+<div class="ov">발음 연습 · Deutsch · Français</div>
 <h1>내 연습 목록</h1>
 <p class="lead">원어민 음성을 듣고, 덩어리로 따라 하고, 녹음해서 비교해요. 새 연습이 생기면 여기에 추가돼요.</p>
 <div id="list"></div>
