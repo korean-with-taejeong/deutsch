@@ -43,6 +43,14 @@ def compile_set(st, tm):
             W.extend(ws)
             g = seg_gap[len(S)]
             pause = '' if g is None else ('||' if g >= long_p else '|' if g >= short_p else '')
+            # "p|" / "p||": a breath pause after this sentence that is too noisy to count as silence (checked by ear and pitch)
+            hand = [f[1:] for f in seg[2:] if f in ('p|', 'p||')]
+            if hand:
+                if g is None:
+                    fail(f'{p["key"]}{li}: "{hand[0]}" on the last sentence of a paragraph')
+                if pause and len(pause) >= len(hand[0]):
+                    warn.append(f'{p["key"]}{li}: "p{hand[0]}" is not needed, the audio already pauses {g:.2f}s')
+                pause = hand[0]
             S.append({'w': [a, len(W) - 1], 'tone': seg[1], 'pause': pause, 'gap': g, 'laugh': 1 if 'laugh' in seg[2:] else 0, 'para': p['id']})
             if spks[li]:
                 if spks[li] not in st.get('speakers', {}):
@@ -135,6 +143,30 @@ def compile_set(st, tm):
         out_p.append({'id': p['id'], 'key': p['key'], 'title': p['title'], 'segs': [s0, s1],
                       'chunks': [[G(x, 'chunk') for x in c] for c in p['chunks']], 'tr': p['tr'], 'items': items,
                       'why': p.get('why', []), 'idi': [dict(d, s=G(d['s'], 'expression')) for d in p.get('idi', [])], 'checks': p['checks']})
+    # practice words: marked on screen wherever they occur
+    focus = [f.lower() for f in st.get('focus', [])]
+    for f in focus:
+        if not any(setlib.bare(w['t']).lower() == f for w in W):
+            fail(f'focus word "{f}" is not in the script')
+    for w in W:
+        if setlib.bare(w['t']).lower() in focus:
+            w['fx'] = 1
+    # one block per expression: each sense points at the sentence and the word
+    keyed = {p['key']: (s0, s1) for p, s0, s1 in P}
+    senses = []
+    for g in st.get('senses', []):
+        lst = []
+        for x in g['list']:
+            pk, li = x['s']
+            if pk not in keyed or not (0 <= li <= keyed[pk][1] - keyed[pk][0]):
+                fail(f'sense "{x["ko"]}": no sentence {pk}{li}')
+            gi = keyed[pk][0] + li; sg = S[gi]
+            name, _, nth = x['w'].partition('#')
+            hits = [j for j in range(sg['w'][0], sg['w'][1] + 1) if setlib.bare(W[j]['t']).lower() == name.lower()]
+            if len(hits) < int(nth or 1):
+                fail(f'sense "{x["ko"]}": "{name}" is not in sentence {pk}{li}')
+            lst.append({'ko': x['ko'], 'nt': x.get('nt', ''), 's': gi, 'w': hits[int(nth or 1) - 1]})
+        senses.append({'de': g['de'], 'list': lst})
     for sg in S:
         del sg['gap'], sg['para']
     model = dur_ko(tm['dur'])
@@ -144,6 +176,10 @@ def compile_set(st, tm):
         data['speakers'] = {k: {'label': v.get('label', k), 'name': v.get('voice', {}).get('name', st['voice']['name'])} for k, v in sp.items()}
     data.update({'voice': ' · '.join(f'{v.get("label", k)}: {v.get("voice", {}).get("name", st["voice"]["name"])}' for k, v in sp.items()) if sp else st['voice']['name'], 'dur': tm['dur'], 'words': W, 'segs': S, 'paras': out_p,
                  'fullChecks': [c.replace('{dur}', model) for c in st.get('fullChecks', [])], 'tips': st.get('tips', [])})
+    if focus:
+        data['focus'] = 1
+    if senses:
+        data['senses'] = senses
     return data, warn
 
 

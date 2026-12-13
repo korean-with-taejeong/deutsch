@@ -145,6 +145,22 @@ def silences(path, db=-38, d=0.10):
     return list(zip(st, en + [1e9] * (len(st) - len(en))))
 
 
+def silences_rms(raw, db, d=0.10, step=0.01):
+    import numpy as np
+    a = np.frombuffer(raw, dtype='<i2').astype(np.float32) / 32768
+    fr = int(SR * step); n = len(a) // fr
+    lev = 20 * np.log10(np.sqrt((a[:n * fr].reshape(n, fr) ** 2).mean(1)) + 1e-9)
+    out, start = [], None
+    for i, quiet in enumerate(list(lev < db) + [False]):
+        if quiet and start is None:
+            start = i
+        elif not quiet and start is not None:
+            if (i - start) * step >= d:
+                out.append((round(start * step, 3), round(i * step, 3)))
+            start = None
+    return out
+
+
 def pcm(path):
     return subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
 
@@ -177,8 +193,10 @@ def cmd_timing(set_path):
         segw = [setlib.parse_seg(s[0]) for s in p['segs']]
         flat = [w for ws in segw for w in ws]
         wt = word_times(al, flat)
-        sil = silences(mp3)
         raw = pcm(mp3); dur = len(raw) / 2 / SR
+        # set["silRms"] (dB): find pauses from the loudness of 10 ms frames instead of sample peaks.
+        # A fast, breathy voice leaves short breath pauses that never get quiet enough for silencedetect.
+        sil = silences_rms(raw, float(st['silRms'])) if 'silRms' in st else silences(mp3)
         has = [bool(LET.search(setlib.plain(w['t']))) for w in flat]  # '–' and the like carry no sound
         nxt = lambda i: next((x for x in range(i, len(flat)) if has[x]), None)
         k = 0
